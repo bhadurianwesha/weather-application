@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Background canvas for animated particles -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">Weather App</span>
+    </div>
+    <div class="header-tagline">Live atmospheric intelligence</div>
+  </header>
+
+  <!-- Search -->
+  <section class="search-section">
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search-input" placeholder="Search any city…" autocomplete="off" />
+        <button id="search-btn">GO</button>
+      </div>
+      <div id="search-error" class="search-error hidden"></div>
+    </div>
+  </section>
+
+  <!-- Major Cities Quick Access -->
+  <section class="cities-section">
+    <div class="section-label">MAJOR CITIES</div>
+    <div class="city-chips" id="city-chips">
+      <button class="city-chip" data-city="New York">New York</button>
+      <button class="city-chip" data-city="London">London</button>
+      <button class="city-chip" data-city="Tokyo">Tokyo</button>
+      <button class="city-chip" data-city="Paris">Paris</button>
+      <button class="city-chip" data-city="Dubai">Dubai</button>
+      <button class="city-chip" data-city="Sydney">Sydney</button>
+      <button class="city-chip" data-city="Mumbai">Mumbai</button>
+      <button class="city-chip" data-city="Singapore">Singapore</button>
+    </div>
+  </section>
+
+  <!-- Main Weather Display -->
+  <main class="weather-main" id="weather-main">
+    <!-- Placeholder / loading state -->
+    <div class="placeholder-state" id="placeholder-state">
+      <div class="placeholder-icon">🌐</div>
+      <p>Select a city or search to get started</p>
+    </div>
+
+    <!-- Loading indicator -->
+    <div class="loading-state hidden" id="loading-state">
+      <div class="loader-ring"></div>
+      <p>Fetching weather data…</p>
+    </div>
+
+    <!-- Weather Card -->
+    <div class="weather-card hidden" id="weather-card">
+
+      <!-- Hero section -->
+      <div class="card-hero">
+        <div class="hero-left">
+          <div class="location-block">
+            <h1 class="city-name" id="city-name">—</h1>
+            <p class="region-name" id="region-name">—</p>
+            <p class="local-time" id="local-time">—</p>
+          </div>
+          <div class="temp-block">
+            <span class="temp-value" id="temp-c">—</span>
+            <span class="temp-unit">°C</span>
+            <span class="temp-divider">/</span>
+            <span class="temp-f" id="temp-f">—</span>
+            <span class="temp-unit">°F</span>
+          </div>
+          <div class="condition-block">
+            <img class="condition-icon" id="condition-icon" src="" alt="" />
+            <span class="condition-text" id="condition-text">—</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="feels-block">
+            <span class="feels-label">FEELS LIKE</span>
+            <span class="feels-val"><span id="feelslike-c">—</span>°C / <span id="feelslike-f">—</span>°F</span>
+          </div>
+          <div class="uv-badge">
+            <span class="uv-label">UV INDEX</span>
+            <span class="uv-val" id="uv-index">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card" id="stat-humidity">
+          <div class="stat-icon">💧</div>
+          <div class="stat-info">
+            <div class="stat-label">HUMIDITY</div>
+            <div class="stat-value" id="humidity">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌬</div>
+          <div class="stat-info">
+            <div class="stat-label">WIND SPEED</div>
+            <div class="stat-value"><span id="wind-kph">—</span> kph</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🧭</div>
+          <div class="stat-info">
+            <div class="stat-label">WIND DIR</div>
+            <div class="stat-value" id="wind-dir">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌡</div>
+          <div class="stat-info">
+            <div class="stat-label">PRESSURE</div>
+            <div class="stat-value"><span id="pressure-mb">—</span> mb</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👁</div>
+          <div class="stat-info">
+            <div class="stat-label">VISIBILITY</div>
+            <div class="stat-value"><span id="vis-km">—</span> km</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">☁️</div>
+          <div class="stat-info">
+            <div class="stat-label">CLOUD COVER</div>
+            <div class="stat-value"><span id="cloud">—</span>%</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌧</div>
+          <div class="stat-info">
+            <div class="stat-label">PRECIP (mm)</div>
+            <div class="stat-value" id="precip-mm">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-info">
+            <div class="stat-label">GUST</div>
+            <div class="stat-value"><span id="gust-kph">—</span> kph</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌊</div>
+          <div class="stat-info">
+            <div class="stat-label">DEW POINT</div>
+            <div class="stat-value"><span id="dewpoint-c">—</span>°C</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">❄️</div>
+          <div class="stat-info">
+            <div class="stat-label">WIND CHILL</div>
+            <div class="stat-value"><span id="windchill-c">—</span>°C</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌡</div>
+          <div class="stat-info">
+            <div class="stat-label">HEAT INDEX</div>
+            <div class="stat-value"><span id="heatindex-c">—</span>°C</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌐</div>
+          <div class="stat-info">
+            <div class="stat-label">COORDINATES</div>
+            <div class="stat-value coords" id="coords">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raw Data Block -->
+      <details class="raw-data-block">
+        <summary>View Raw API Response</summary>
+        <pre id="raw-json"></pre>
+      </details>
+
+      <!-- Last updated -->
+      <div class="last-updated">
+        <span class="dot"></span>
+        Last updated: <span id="last-updated-time">—</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>Powered by WeatherAPI.com</span>
+    <span class="footer-dot">·</span>
+    <span>SkyCast © 2025</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
